@@ -6,7 +6,6 @@ use App\Models\Book;
 use App\Models\Loan;
 use App\Models\LoanItem;
 use App\Models\Member;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -24,24 +23,21 @@ class LoanController extends Controller
     public function create()
     {
         $members = Member::where('status', 'aktif')->orderBy('nama')->get();
-        $users = User::orderBy('name')->get();
         $books = Book::where('stok', '>', 0)->orderBy('judul')->get();
 
-        return view('loans.create', compact('members', 'users', 'books'));
+        return view('loans.create', compact('members', 'books'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'member_id' => 'required|integer|exists:members,id',
-            'user_id' => 'required|integer|exists:users,id',
             'tanggal_pinjam' => 'required|date',
             'tanggal_kembali' => 'required|date|after_or_equal:tanggal_pinjam',
             'book_ids' => 'required|array|min:1',
             'book_ids.*' => 'required|integer|exists:books,id|distinct',
         ], [
             'member_id.required' => 'Anggota wajib dipilih.',
-            'user_id.required' => 'Petugas wajib dipilih.',
             'tanggal_pinjam.required' => 'Tanggal pinjam wajib diisi.',
             'tanggal_kembali.required' => 'Tanggal kembali wajib diisi.',
             'tanggal_kembali.after_or_equal' => 'Tanggal kembali tidak boleh lebih awal dari tanggal pinjam.',
@@ -61,7 +57,7 @@ class LoanController extends Controller
 
                 $loan = Loan::create([
                     'member_id' => $validated['member_id'],
-                    'user_id' => $validated['user_id'],
+                    'user_id' => auth()->id(),
                     'tanggal_pinjam' => $validated['tanggal_pinjam'],
                     'tanggal_kembali' => $validated['tanggal_kembali'],
                     'tanggal_dikembalikan' => null,
@@ -96,7 +92,7 @@ class LoanController extends Controller
     {
         $loan = Loan::with(['member', 'user', 'loanItems.book'])->findOrFail($id);
         $members = Member::orderBy('nama')->get();
-        $users = User::orderBy('name')->get();
+        $users = \App\Models\User::orderBy('name')->get();
 
         return view('loans.edit', compact('loan', 'members', 'users'));
     }
