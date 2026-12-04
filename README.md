@@ -13,7 +13,7 @@ Aplikasi manajemen perpustakaan berbasis **Laravel 12** yang dikembangkan untuk 
 ## Tech Stack
 
 * **Framework:** Laravel 12
-* **Bahasa:** PHP 8.x
+* **Bahasa >=** PHP 8.2
 * **Database:** MySQL / MariaDB
 * **Package & Asset:** Composer, Node.js / NPM
 
